@@ -36,8 +36,9 @@ public record Arguments(Path bookmarksFile, Path outputFile, String folderName,
 
     private static final String USAGE = """
             expected 5 arguments, plus optionally the --name=value options
-              1. Chrome bookmarks file, or several candidates separated by ';' (the first existing one
-                 is used); a profile directory stands for the Bookmarks file inside it
+              1. The Chrome profile to export, given as the name it shows in Chrome ("Work"),
+                 as its directory, or as the bookmarks file itself; several candidates may be listed
+                 separated by ';' and the first existing one is used
               2. Output html file, as a full path
               3. Name of the bookmark folder to export (ALL_EXISTING_BOOKMARKS exports every bookmark)
               4. Directory where the Chrome bookmarks file is backed up as a zip, as a full path
@@ -49,8 +50,7 @@ public record Arguments(Path bookmarksFile, Path outputFile, String folderName,
               --apple-touch-icon=URL  icon of the page when added to the home screen of a phone
               URL is written into the page exactly as given; without an option the page lacks that icon
             example:
-              java -jar bookmark2html.jar \
-            "C:\\Chrome\\User Data\\Default\\AccountBookmarks;C:\\Chrome\\User Data\\Default\\Bookmarks" \
+              java -jar bookmark2html.jar "Work" \
             "D:\\bookmarks\\bookmarks.html" TECHNICAL "D:\\bookmarks\\backup" 5 --favicon=favicon.png""";
 
     public static Arguments parse(String[] args) {

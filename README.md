@@ -18,21 +18,39 @@ or the same arguments with the launchers `bookmark2html.cmd` (Windows) / `bookma
 (Linux, macOS). The five arguments are mandatory and go in that order; the options are optional
 and may go anywhere among them.
 
-- **BOOKMARKS_FILES** is the Chrome bookmarks file, or several candidate files separated by `;`:
-  the first one that exists is used, and the program prints which one it read. If none exists
-  it stops with an error listing every candidate tried. A candidate may also be a profile
-  directory, standing for the `Bookmarks` file inside it.
+- **BOOKMARKS_FILES** is the Chrome profile to export. The simplest way to give it is the name
+  the profile shows in Chrome, in quotes if it holds spaces:
 
-  Listing several candidates keeps it working across Chrome versions, which have moved the
-  bookmarks around: older versions keep them in `Bookmarks`, while recent ones (Chrome 153, for
-  example) keep the bookmarks of your Google account in `AccountBookmarks` and `Bookmarks` may
-  not even exist. The profile directory is:
+  ```
+  bookmark2html.cmd "Work" "D:\bookmarks\it.html" IT "D:\bookmarks\backup" 5
+  ```
+
+  The name is looked up among the profiles of this computer, ignoring case. **Use the name, not
+  the directory number**: they have nothing to do with each other. The directory (`Profile 7`)
+  is numbered in creation order and the numbers are never reused, so after creating and deleting
+  profiles for a while the name on screen and the number on disk drift apart; the profile shown
+  first is rarely `Profile 1`. Chrome keeps the correspondence in its `Local State` file, which
+  is what the program reads.
+
+  A name that is not there **stops the program** with an error listing every profile available.
+  It is not replaced by any default on purpose: exporting another profile instead would silently
+  publish the wrong bookmarks.
+
+  A path still works, and is the way to export a profile of another computer, a copy or a
+  backup: the bookmarks file itself, or a profile directory standing for the bookmarks files
+  inside it. Several candidates may be listed separated by `;`, and the first one that exists is
+  used; the program always prints which file it read, and if none exists it stops listing every
+  candidate tried.
+
+  Whichever way the profile is given, inside its directory `AccountBookmarks` is tried before
+  `Bookmarks`, which keeps it working across Chrome versions: older ones keep the bookmarks in
+  `Bookmarks`, while recent ones (Chrome 153, for example) keep the bookmarks of your Google
+  account in `AccountBookmarks` and `Bookmarks` may not even exist. The profile directories are:
   - Windows: `C:\Users\<USER>\AppData\Local\Google\Chrome\User Data\<PROFILE>`
   - macOS: `~/Library/Application Support/Google/Chrome/<PROFILE>`
   - Linux: `~/.config/google-chrome/<PROFILE>`
 
-  `<PROFILE>` is `Default` for the first profile and `Profile 1`, `Profile 2`... for the others.
-  Open `chrome://version` and look at *Profile Path* to know yours.
+  Open `chrome://version` and look at *Profile Path* to know which directory a profile uses.
 - **OUTPUT_HTML_FILE** is the full path of the HTML file to generate, for example
   `D:\bookmarks\bookmarks.html`. Missing parent directories are created.
 - **FOLDER_NAME** is the case-sensitive name of the bookmark folder to export. Its bookmarks and
@@ -75,29 +93,36 @@ that no backup was made) and which old backups it deleted, and ends with exit co
 On any problem (wrong arguments, folder not found, unreadable file...) it prints `Error: ...`
 and ends with exit code `1`, which makes it easy to use from scripts.
 
-Example, export the folder `TECHNICAL` from whichever bookmarks file this Chrome version uses,
-keeping the last 5 backups:
+Example, export the folder `TECHNICAL` from the profile shown in Chrome as `Work`, keeping
+the last 5 backups:
 
 ```
-bookmark2html.cmd "C:\Users\me\AppData\Local\Google\Chrome\User Data\Default\AccountBookmarks;C:\Users\me\AppData\Local\Google\Chrome\User Data\Default\Bookmarks" "D:\bookmarks\technical.html" TECHNICAL "D:\bookmarks\backup" 5
+bookmark2html.cmd "Work" "D:\bookmarks\technical.html" TECHNICAL "D:\bookmarks\backup" 5
+```
+
+The same from a profile directory, which is how a profile of another computer, a copy or a
+backup is exported:
+
+```
+bookmark2html.cmd "C:\Users\me\AppData\Local\Google\Chrome\User Data\Profile 7" "D:\bookmarks\technical.html" TECHNICAL "D:\bookmarks\backup" 5
 ```
 
 Export every bookmark, keeping only the latest backup:
 
 ```
-bookmark2html.cmd "C:\Users\me\AppData\Local\Google\Chrome\User Data\Default" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS "D:\bookmarks\backup" 1
+bookmark2html.cmd "Personal" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS "D:\bookmarks\backup" 1
 ```
 
 Export every bookmark without any backup:
 
 ```
-bookmark2html.cmd "C:\Users\me\AppData\Local\Google\Chrome\User Data\Default" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS - 0
+bookmark2html.cmd "Personal" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS - 0
 ```
 
 The same, giving the page the icons `favicon.png` and `touch-icon.png` that sit next to it:
 
 ```
-bookmark2html.cmd "C:\Users\me\AppData\Local\Google\Chrome\User Data\Default" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS - 0 --favicon=favicon.png --apple-touch-icon=touch-icon.png
+bookmark2html.cmd "Personal" "D:\bookmarks\all.html" ALL_EXISTING_BOOKMARKS - 0 --favicon=favicon.png --apple-touch-icon=touch-icon.png
 ```
 
 From Git Bash on Windows, a value starting with `/` (`--favicon=/assets/favicon-32.png`) reaches

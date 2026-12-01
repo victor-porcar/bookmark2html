@@ -45,6 +45,49 @@ class BookmarksFileLocatorTest {
     }
 
     @Test
+    void aProfileDirectoryPrefersTheAccountBookmarksOfRecentChromeVersions() throws IOException {
+        Path accountBookmarks = Files.createFile(tempDir.resolve("AccountBookmarks"));
+        Files.createFile(tempDir.resolve("Bookmarks"));
+
+        assertEquals(accountBookmarks, BookmarksFileLocator.firstExisting(tempDir.toString()));
+    }
+
+    @Test
+    void aNameWithNoSeparatorIsTakenAsTheNameOfAProfile() throws IOException {
+        Path bookmarks = Files.createFile(profileDirectory().resolve("Bookmarks"));
+
+        assertEquals(bookmarks, BookmarksFileLocator.firstExisting("Work", chromeProfiles()));
+    }
+
+    @Test
+    void anUnknownProfileNameFailsInsteadOfExportingAnotherProfile() {
+        ExportException error = assertThrows(ExportException.class,
+                () -> BookmarksFileLocator.firstExisting("Wrok", chromeProfiles()));
+
+        assertTrue(error.getMessage().contains("no Chrome profile named 'Wrok'"), error.getMessage());
+    }
+
+    @Test
+    void aMistypedPathKeepsFailingAsAPathAndIsNeverTakenForAProfileName() {
+        Path mistyped = tempDir.resolve("Bookmrks");
+
+        ExportException error = assertThrows(ExportException.class,
+                () -> BookmarksFileLocator.firstExisting(mistyped.toString(), chromeProfiles()));
+
+        assertEquals("no Chrome bookmarks file found, tried: " + mistyped, error.getMessage());
+    }
+
+    private ChromeProfiles chromeProfiles() throws IOException {
+        Files.writeString(tempDir.resolve("Local State"),
+                "{\"profile\":{\"info_cache\":{\"Profile 7\":{\"name\":\"Work\"}}}}");
+        return new ChromeProfiles(tempDir);
+    }
+
+    private Path profileDirectory() throws IOException {
+        return Files.createDirectories(tempDir.resolve("Profile 7"));
+    }
+
+    @Test
     void ignoresSpacesAndEmptyCandidates() throws IOException {
         Path bookmarks = Files.createFile(tempDir.resolve("Bookmarks"));
 
